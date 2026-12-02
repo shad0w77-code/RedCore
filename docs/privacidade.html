@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidade — RedCore</title>
+  <meta name="description" content="Política de privacidade do utilitário RedCore para Windows e RedCore Mobile para Android." />
+  <meta name="theme-color" content="#09090d" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='18' rx='4' fill='%23181822' stroke='%23e11d2e' stroke-width='2.4'/%3E%3Ccircle cx='9.5' cy='16' r='3' fill='none' stroke='%23e11d2e' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='3' fill='none' stroke='%23e11d2e' stroke-width='1.8'/%3E%3Ccircle cx='22.5' cy='16' r='3' fill='none' stroke='%23e11d2e' stroke-width='1.8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #09090d;
+      --surface: #111218;
+      --card: #161821;
+      --border: #252836;
+      --border-strong: #35394d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --crimson: #e11d2e;
+      --crimson-bright: #f43f5e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible {
+      outline: 2px solid var(--crimson-bright);
+      outline-offset: 2px;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 9, 13, 0.9);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .btn:hover { border-color: #4b5068; }
+
+    main { padding: 48px 0 64px; }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #ff6b7a;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 34px);
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      color: var(--muted);
+      margin: 0 0 28px;
+    }
+    .policy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .policy-card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .policy-card p,
+    .policy-card li {
+      color: #d1d5db;
+      font-size: 14px;
+      margin: 0;
+    }
+    .policy-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .policy-card a { color: #ff6b7a; text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 32px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-inner a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="7" width="28" height="18" rx="4" fill="#181822" stroke="#e11d2e" stroke-width="2.2"/>
+          <circle cx="9.5" cy="16" r="3" stroke="#e11d2e" stroke-width="1.6"/>
+          <circle cx="16" cy="16" r="3" stroke="#e11d2e" stroke-width="1.6"/>
+          <circle cx="22.5" cy="16" r="3" stroke="#e11d2e" stroke-width="1.6"/>
+        </svg>
+        <span>RedCore</span>
+      </a>
+      <a href="index.html" class="btn">← Voltar para a página inicial</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <span class="kicker">TRANSPARÊNCIA &amp; PRIVACIDADE</span>
+      <h1>Política de Privacidade do RedCore</h1>
+      <p class="lead">Válida para o aplicativo RedCore no Windows e o aplicativo RedCore Mobile no Android.</p>
+
+      <div class="policy-card">
+        <h2>1. Sem coleta de dados pessoais ou telemetria</h2>
+        <p>
+          O RedCore não exige cadastro, não coleta informações pessoais, não utiliza rastreadores nem envia métricas do seu computador para servidores externos.
+        </p>
+      </div>
+
+      <div class="policy-card">
+        <h2>2. Funcionamento 100% local (PC e rede Wi-Fi)</h2>
+        <ul>
+          <li><strong>Preferências locais:</strong> perfis de fan, layout do overlay, atalhos e regras de RGB ficam gravados apenas no seu computador.</li>
+          <li><strong>Comunicação com o celular:</strong> o app Android conversa diretamente com o seu PC pela rede Wi-Fi local (porta padrão <code>7788</code> e descoberta mDNS), protegida por PIN de pareamento e tokens locais armazenados no dispositivo.</li>
+          <li><strong>Serviço e permissões no Windows:</strong> o serviço opcional <code>RedCoreGuard</code> roda apenas localmente para reaplicar curvas após resets do driver e ler sensores sem abrir prompts repetidos.</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <h2>3. Verificação de atualizações (opcional)</h2>
+        <p>
+          Quando o Auto-Updater está ativado ou quando você clica para buscar atualizações, o aplicativo consulta a API pública de releases do projeto no GitHub apenas para conferir se existe uma versão mais recente. Essa verificação pode ser desligada nas configurações do app.
+        </p>
+      </div>
+
+      <div class="policy-card">
+        <h2>4. Código e contato do projeto</h2>
+        <p>
+          Dúvidas ou reportes de erro podem ser enviados diretamente na página oficial de releases e issues em
+          <a href="https://github.com/shad0w77-code/RedCore" target="_blank" rel="noopener">github.com/shad0w77-code/RedCore</a>.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>RedCore · © 2026 shad0w77-code</div>
+      <div><a href="index.html">Página inicial</a> · <a href="https://github.com/shad0w77-code/RedCore" target="_blank" rel="noopener">GitHub</a></div>
+    </div>
+  </footer>
+</body>
+</html>

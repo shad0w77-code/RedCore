@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RedCore — Controle ADLX, Overlay e SensorPanel para AMD Radeon</title>
+  <meta name="description" content="Utilitário para AMD Radeon no Windows com curvas de fan anti-reset, overlay in-game sem injeção, controle RGB e app Android." />
+  <meta name="theme-color" content="#09090d" />
+  <link rel="canonical" href="https://shad0w77-code.github.io/RedCore/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='18' rx='4' fill='%23181822' stroke='%23e11d2e' stroke-width='2.4'/%3E%3Ccircle cx='9.5' cy='16' r='3' fill='none' stroke='%23e11d2e' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='3' fill='none' stroke='%23e11d2e' stroke-width='1.8'/%3E%3Ccircle cx='22.5' cy='16' r='3' fill='none' stroke='%23e11d2e' stroke-width='1.8'/%3E%3C/svg%3E" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="RedCore — Controle ADLX, Overlay e SensorPanel para AMD Radeon" />
+  <meta property="og:description" content="Curvas de fan anti-reset via ADLX, overlay in-game estilo RTSS sem injeção de DLL, controle RGB híbrido e segunda tela no celular Android." />
+  <meta property="og:url" content="https://shad0w77-code.github.io/RedCore/" />
+  <meta property="og:image" content="https://shad0w77-code.github.io/RedCore/screenshots/pc_fans.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RedCore — Controle ADLX, Overlay e SensorPanel para AMD Radeon" />
+  <meta name="twitter:description" content="Curvas de fan anti-reset via ADLX, overlay in-game sem injeção de DLL e app Android via Wi-Fi local." />
+  <meta name="twitter:image" content="https://shad0w77-code.github.io/RedCore/screenshots/pc_fans.png" />
+
+  <style>
+    :root {
+      --bg: #09090d;
+      --surface: #111218;
+      --card: #161821;
+      --card-hover: #1c1f2a;
+      --border: #252836;
+      --border-strong: #35394d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --crimson: #e11d2e;
+      --crimson-bright: #f43f5e;
+      --crimson-dim: rgba(225, 29, 46, 0.14);
+      --green: #22c55e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    button { font-family: inherit; }
+    :focus-visible {
+      outline: 2px solid var(--crimson-bright);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 13, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .ver-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--crimson-dim);
+      border: 1px solid rgba(225, 29, 46, 0.45);
+      color: #ff6b7a;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mobile-subnav {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: rgba(13, 14, 20, 0.94);
+    }
+    .mobile-subnav-inner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 9px 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .mobile-subnav-inner::-webkit-scrollbar { display: none; }
+    .mobile-subnav-inner a { white-space: nowrap; flex-shrink: 0; }
+    .mobile-subnav-inner a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--crimson);
+      color: #ffffff;
+      border-color: var(--crimson-bright);
+    }
+    .btn-primary:hover { background: #c81626; }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--card-hover); border-color: #4b5068; }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.28fr;
+      gap: 38px;
+      align-items: center;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #ff6b7a;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+    .hero-sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 52ch;
+    }
+    .dl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .dl-btn-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 1.25;
+      padding: 11px 18px;
+    }
+    .dl-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+    .specs-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .specs-line span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .smartscreen-note {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 56ch;
+    }
+    .smartscreen-note strong { color: #d1d5db; font-weight: 600; }
+
+    .hero-visual {
+      position: relative;
+      padding-bottom: 16px;
+      padding-right: 16px;
+    }
+    .shot-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+    .shot-frame:hover { border-color: var(--border-strong); }
+    .shot-frame img { border-radius: 8px; width: 100%; }
+
+    .hero-phone {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 152px;
+      background: #0d0e14;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(225, 29, 46, 0.22);
+      cursor: zoom-in;
+      transition: transform 0.16s ease, border-color 0.15s ease;
+    }
+    .hero-phone:hover {
+      transform: translateY(-3px);
+      border-color: var(--crimson);
+    }
+    .hero-phone img {
+      border-radius: 11px;
+      width: 100%;
+    }
+    .hero-phone-tag {
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--crimson);
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 72px;
+    }
+    section:last-of-type { border-bottom: none; }
+    .sec-head {
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 2.8vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .sec-desc { margin: 0; color: var(--muted); font-size: 15px; max-width: 64ch; }
+
+    /* Interactive PC Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active {
+      background: var(--crimson);
+      color: #ffffff;
+      border-color: var(--crimson-bright);
+    }
+
+    .showcase-box {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .showcase-info h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .showcase-info p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .feature-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-list li {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #d1d5db;
+    }
+    .feature-list strong { color: var(--text); }
+    .zoom-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--dim);
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    /* Mobile Section */
+    .landscape-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .landscape-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .landscape-meta strong { font-size: 15px; }
+    .landscape-meta span { font-size: 13px; color: var(--muted); }
+
+    .swipe-hint {
+      display: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+    .mobile-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .mobile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .mobile-card:hover { border-color: var(--crimson); transform: translateY(-2px); }
+    .mobile-card img { border-radius: 8px; width: 100%; }
+    .mobile-card .m-title { font-size: 13px; font-weight: 700; }
+    .mobile-card .m-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    /* 3 Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff6b7a;
+      margin-bottom: 8px;
+    }
+    .step-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    /* Changelog + FAQ + Requirements */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .panel-box h3 { margin: 0 0 12px; font-size: 17px; }
+    .release-notes {
+      margin: 0;
+      padding-left: 18px;
+      color: #d1d5db;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .req-box {
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      list-style: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .req-box strong { color: var(--text); }
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .faq-item:first-of-type { border-top: none; padding-top: 0; }
+    .faq-item:last-of-type { padding-bottom: 0; }
+    .faq-q { font-weight: 600; font-size: 14px; margin-bottom: 4px; color: var(--text); }
+    .faq-a { font-size: 13px; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 36px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 8, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      position: relative;
+      max-width: 1120px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-height: 82vh;
+      max-width: 92vw;
+      width: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #000;
+    }
+    .lightbox-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .lb-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lb-counter {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .lb-controls { display: flex; gap: 8px; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 26px; }
+      .showcase-box { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .swipe-hint { display: block; }
+      .mobile-grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 205px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 10px;
+      }
+      .mobile-card { scroll-snap-align: start; }
+    }
+    @media (max-width: 720px) {
+      .nav-links,
+      .hide-mobile { display: none; }
+      .mobile-subnav { display: block; }
+      section { padding: 40px 0; scroll-margin-top: 108px; }
+      .hero { padding: 32px 0 32px; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .dl-btn-col { width: 100%; }
+      .tab-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .tab-bar::-webkit-scrollbar { display: none; }
+      .tab-btn { white-space: nowrap; flex-shrink: 0; }
+      .hero-phone { width: 126px; }
+    }
+    @media (max-width: 520px) {
+      .hero-visual { padding-bottom: 0; padding-right: 0; }
+      .hero-phone { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="7" width="28" height="18" rx="4" fill="#181822" stroke="#e11d2e" stroke-width="2.2"/>
+          <circle cx="9.5" cy="16" r="3" stroke="#e11d2e" stroke-width="1.6"/>
+          <circle cx="16" cy="16" r="3" stroke="#e11d2e" stroke-width="1.6"/>
+          <circle cx="22.5" cy="16" r="3" stroke="#e11d2e" stroke-width="1.6"/>
+        </svg>
+        <span>RedCore</span>
+        <span id="navVer" class="ver-pill">v0.1.1</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#recursos">Recursos PC</a>
+        <a href="#mobile">App Mobile</a>
+        <a href="#comecar">Como usar</a>
+        <a href="#novidades">Novidades</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/shad0w77-code/RedCore/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm hide-mobile">Releases</a>
+        <a href="#baixar" class="btn btn-primary btn-sm">Baixar</a>
+      </div>
+    </div>
+
+    <nav class="mobile-subnav" aria-label="Atalhos da página">
+      <div class="mobile-subnav-inner">
+        <a href="#recursos">Recursos PC</a>
+        <a href="#mobile">App Mobile</a>
+        <a href="#comecar">Como usar</a>
+        <a href="#novidades">Novidades</a>
+        <a href="https://github.com/shad0w77-code/RedCore/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="baixar" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-kicker">WINDOWS 10/11 X64 · AMD RADEON + ANDROID</span>
+          <h1>Controle de fans, overlay e painel no celular sem complicação.</h1>
+          <p class="hero-sub">
+            O RedCore conversa direto com o driver AMD ADLX para segurar suas curvas de fan após resets do driver,
+            mostra telemetria no jogo sem injetar DLL e transforma qualquer celular Android em uma segunda tela via Wi-Fi local.
+          </p>
+
+          <div class="dl-group">
+            <a id="btnDlWin" href="https://github.com/shad0w77-code/RedCore/releases/download/v0.1.1/RedCore-Setup-v0.1.1.exe" class="btn btn-primary dl-btn-col">
+              <span>Baixar para Windows</span>
+              <span id="metaDlWin" class="dl-meta">RedCore-Setup-v0.1.1.exe · 27,8 MB</span>
+            </a>
+            <a id="btnDlApk" href="https://github.com/shad0w77-code/RedCore/releases/download/v0.1.1/RedCore-Mobile.apk" class="btn btn-secondary dl-btn-col">
+              <span>Baixar APK Android</span>
+              <span id="metaDlApk" class="dl-meta">RedCore-Mobile.apk · 15,2 MB</span>
+            </a>
+          </div>
+
+          <div class="specs-line">
+            <span><i class="dot-ok"></i> Sem injeção de DLL</span>
+            <span>Auto-updater integrado</span>
+            <span>100% na rede local</span>
+          </div>
+
+          <p class="smartscreen-note">
+            <strong>Primeira execução no Windows:</strong> por ainda não usar assinatura paga de certificado, o Windows Defender SmartScreen pode pedir confirmação — clique em <em>Mais informações → Executar assim mesmo</em>.
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="shot-frame" data-lightbox="screenshots/pc_overlay.png" data-caption="Overlay In-Game (Estilo RTSS, sem injeção)">
+            <img src="screenshots/pc_overlay.png" alt="Configuração de Overlay e prévia do HUD no RedCore Windows" />
+          </div>
+          <div class="hero-phone" data-lightbox="screenshots/mobile_panel.png" data-caption="Mobile — Painel principal de desempenho, GPU, CPU e RAM">
+            <span class="hero-phone-tag">ANDROID</span>
+            <img src="screenshots/mobile_panel.png" alt="App RedCore Mobile mostrando telemetria em tempo real" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>Recursos no Windows</h2>
+            <p class="sec-desc">Clique nas abas para ver cada tela do aplicativo e entender o que ela faz na prática.</p>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Telas do RedCore PC">
+          <button id="tab-btn-fans" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="tabPanel" data-tab="fans">Controle de Fans</button>
+          <button id="tab-btn-overlay" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="overlay">Overlay In-Game</button>
+          <button id="tab-btn-shortcuts" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="shortcuts">Atalhos &amp; Benchmark</button>
+          <button id="tab-btn-guard" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="guard">Guardião &amp; Auto-Updater</button>
+          <button id="tab-btn-rgb" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="rgb">LEDs / RGB</button>
+          <button id="tab-btn-installer" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="installer">Instalador</button>
+        </div>
+
+        <div id="tabPanel" class="showcase-box" role="tabpanel" aria-labelledby="tab-btn-fans">
+          <div>
+            <div id="tabShotFrame" class="shot-frame" data-lightbox="screenshots/pc_fans.png" data-caption="Controle de Fans &amp; Curvas ADLX">
+              <img id="tabShotImg" src="screenshots/pc_fans.png" alt="Prévia da aba selecionada do RedCore PC" />
+            </div>
+            <div class="zoom-hint">Clique na imagem para ampliar</div>
+          </div>
+
+          <div class="showcase-info">
+            <h3 id="tabTitle">Controle de Fans &amp; Curvas ADLX</h3>
+            <p id="tabDesc">Grava curvas direto no driver da Radeon via ADLX ou assume o controle por software com leitura de Edge e Hotspot.</p>
+            <ul id="tabBullets" class="feature-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mobile">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>RedCore Mobile &amp; SensorPanel</h2>
+            <p class="sec-desc">
+              Conecte vários PCs na mesma rede Wi-Fi com apelidos próprios, acompanhe temperaturas e controle fans, LEDs e overlay direto do celular.
+            </p>
+          </div>
+        </div>
+
+        <div class="landscape-card">
+          <div class="landscape-meta">
+            <strong>Modo 2ª Tela Paisagem (SensorPanel)</strong>
+            <span>Tela cheia na horizontal com CPU por núcleo, GPU, discos SMART, rede ao vivo e 3 estilos visuais</span>
+          </div>
+          <div class="shot-frame" data-lightbox="screenshots/mobile_landscape.png" data-caption="RedCore Mobile — Modo SensorPanel 2ª Tela Paisagem">
+            <img src="screenshots/mobile_landscape.png" alt="SensorPanel em tela cheia na horizontal no Android" loading="lazy" decoding="async" />
+          </div>
+        </div>
+
+        <div class="swipe-hint">Arraste para o lado para ver todas as 5 telas →</div>
+        <div class="mobile-grid">
+          <div class="mobile-card" data-lightbox="screenshots/mobile_pcs.png" data-caption="Mobile — Múltiplos PCs pareados com apelidos e status ao vivo">
+            <img src="screenshots/mobile_pcs.png" alt="Tela Meus PCs Pareados no Android" loading="lazy" decoding="async" />
+            <div class="m-title">Múltiplos PCs</div>
+            <div class="m-desc">Troque de máquina sem digitar o PIN novamente e dê nomes como PC Quarto ou PC Sala.</div>
+          </div>
+          <div class="mobile-card" data-lightbox="screenshots/mobile_panel.png" data-caption="Mobile — Painel principal de desempenho, GPU, CPU e RAM">
+            <img src="screenshots/mobile_panel.png" alt="Aba Painel no RedCore Mobile" loading="lazy" decoding="async" />
+            <div class="m-title">Painel em tempo real</div>
+            <div class="m-desc">FPS, frametime, Edge, Hotspot, memória, clocks, TBP, CPU e botões rápidos no topo.</div>
+          </div>
+          <div class="mobile-card" data-lightbox="screenshots/mobile_fans.png" data-caption="Mobile — Troca de perfis, rotação manual e Emergência 100%">
+            <img src="screenshots/mobile_fans.png" alt="Aba Fans no RedCore Mobile" loading="lazy" decoding="async" />
+            <div class="m-title">Controle de Fans</div>
+            <div class="m-desc">Alterne perfis salvos, ajuste rotação fixa ou ative Zero RPM e Emergência sem sair do jogo.</div>
+          </div>
+          <div class="mobile-card" data-lightbox="screenshots/mobile_leds.png" data-caption="Mobile — Controle de efeitos RGB, cores e Modo Noite">
+            <img src="screenshots/mobile_leds.png" alt="Aba LEDs no RedCore Mobile" loading="lazy" decoding="async" />
+            <div class="m-title">LEDs &amp; Modo Noite</div>
+            <div class="m-desc">Troque entre os 14 efeitos e paletas ou apague toda a iluminação do PC em um toque.</div>
+          </div>
+          <div class="mobile-card" data-lightbox="screenshots/mobile_overlay.png" data-caption="Mobile — Configuração do Overlay do PC e gerenciamento do vínculo">
+            <img src="screenshots/mobile_overlay.png" alt="Aba Overlay no RedCore Mobile" loading="lazy" decoding="async" />
+            <div class="m-title">Overlay &amp; Vínculo</div>
+            <div class="m-desc">Ligue o HUD no monitor do PC, troque o layout e gerencie o pareamento local.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comecar">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>Como começar em 3 passos</h2>
+            <p class="sec-desc">Sem conta online obrigatória, sem telemetria externa e sem injetar arquivos em jogos.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">PASSO 01</div>
+            <h3>Instale no Windows</h3>
+            <p>Rode o instalador <strong>RedCore-Setup</strong>. Ele já configura opcionalmente o serviço <code>RedCoreGuard</code> e libera as portas do celular no Firewall.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">PASSO 02</div>
+            <h3>Ajuste curva e overlay</h3>
+            <p>Escolha seu perfil de fan (ou crie uma curva própria), ative o overlay estilo RTSS e defina atalhos no teclado ou controle.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">PASSO 03</div>
+            <h3>Pareie o celular</h3>
+            <p>Instale o <strong>RedCore-Mobile.apk</strong> no Android, conecte na mesma rede Wi-Fi e digite o PIN exibido na aba <em>Guardião &amp; Serviço</em>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="novidades">
+      <div class="container two-col">
+        <div class="panel-box">
+          <h3>Última versão (<span id="relTag">v0.1.1</span>)</h3>
+          <ul id="relNotesList" class="release-notes">
+            <li><strong>Overlay acoplado à janela do jogo (Estilo RTSS):</strong> acompanha automaticamente jogos em modo Janela, Borderless e Tela Cheia sem injetar DLL.</li>
+            <li><strong>Auto-Updater aprimorado:</strong> parada segura do serviço e substituição de arquivos em uso sem erro ao atualizar pelo próprio app.</li>
+            <li><strong>App Mobile Multi-PC:</strong> lista os PCs vinculados ao abrir, permite alternar sem redigitar o PIN, dar apelidos personalizados e desparear individualmente.</li>
+          </ul>
+          <div style="margin-top: 16px;">
+            <a href="https://github.com/shad0w77-code/RedCore/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Ver histórico de releases no GitHub</a>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Requisitos e dúvidas rápidas</h3>
+          <ul class="req-box">
+            <li><strong>Windows:</strong> Windows 10 ou 11 (64-bit) · GPU AMD Radeon com driver Adrenalin</li>
+            <li><strong>Android:</strong> Android 8.0+ na mesma rede Wi-Fi do PC</li>
+            <li><strong>Opcional:</strong> Driver PawnIO (CPU Temp sem HWiNFO e RGB de memórias RAM)</li>
+          </ul>
+
+          <div class="faq-item">
+            <div class="faq-q">Dá ban em jogos com anti-cheat?</div>
+            <div class="faq-a">Não. O overlay é desenhado pelo próprio Windows acima da janela do jogo (sem hook nem injeção de DLL dentro do processo do jogo) e o FPS vem via ETW nativo.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Para que serve o driver PawnIO?</div>
+            <div class="faq-a">É opcional e necessário apenas para ler temperatura da CPU sem HWiNFO e controlar LEDs de memórias RAM SMBus via OpenRGB.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Funciona offline ou envia dados para fora?</div>
+            <div class="faq-a">Tudo roda localmente no seu PC e na sua rede Wi-Fi. A única conexão externa opcional é consultar o GitHub quando você busca atualizações.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>RedCore · © 2026 shad0w77-code · Módulos PawnIO sob LGPL-2.1</div>
+      <div class="footer-links">
+        <a href="privacidade.html">Privacidade</a>
+        <a href="https://github.com/shad0w77-code/RedCore" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shad0w77-code/RedCore/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://pawnio.eu/" target="_blank" rel="noopener">Driver PawnIO</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada">
+    <div class="lightbox-inner">
+      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-bar">
+        <div class="lb-meta">
+          <span id="lbCounter" class="lb-counter">1 / 12</span>
+          <span id="lbCaption"></span>
+        </div>
+        <div class="lb-controls">
+          <button id="lbPrev" type="button" class="btn btn-secondary btn-sm">← Anterior</button>
+          <button id="lbNext" type="button" class="btn btn-secondary btn-sm">Próxima →</button>
+          <button id="lbClose" type="button" class="btn btn-primary btn-sm">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PC_TABS = {
+      fans: {
+        img: "screenshots/pc_fans.png",
+        title: "Controle de Fans & Curvas ADLX",
+        desc: "Grava curvas direto no driver da Radeon via ADLX ou assume o controle por software com leitura de Edge e Hotspot.",
+        bullets: [
+          "<strong>Modo Nativo, Software ou Fixo:</strong> ajuste os 5 pontos direto no gráfico respeitando o piso da VBIOS e Zero RPM.",
+          "<strong>Histerese &amp; Rampa:</strong> evita que a ventoinha fique acelerando e parando em temperaturas intermediárias.",
+          "<strong>Histórico de 60s + Perfis:</strong> acompanhe Edge, Hotspot e RPM ao vivo e alterne entre perfis salvos."
+        ]
+      },
+      overlay: {
+        img: "screenshots/pc_overlay.png",
+        title: "Overlay In-Game (Estilo RTSS, sem injeção)",
+        desc: "Mostra FPS, frametime e sensores na tela do jogo sem modificar nenhum arquivo do executável.",
+        bullets: [
+          "<strong>Prende na janela do jogo:</strong> funciona em Janela, Borderless ou Tela Cheia, acompanha redimensionamento e some ao minimizar.",
+          "<strong>8 layouts + posição independente:</strong> Cyber Grid, Barra Horizontal, MangoHud, Adrenalin, PresentMon, Minimal e Só FPS.",
+          "<strong>Compatível com OptiScaler &amp; AFMF2:</strong> filtra frames de teste DXGI para exibir a contagem real."
+        ]
+      },
+      shortcuts: {
+        img: "screenshots/pc_shortcuts.png",
+        title: "Atalhos Globais & Benchmark",
+        desc: "Acione qualquer função pelo teclado ou por combinações no controle sem precisar minimizar o jogo.",
+        bullets: [
+          "<strong>Teclado com fallback automático:</strong> se outro app ocupar o atalho, usa leitura direta para continuar funcionando.",
+          "<strong>Combos no controle (XInput):</strong> configure combinações como Select + D-Pad e tempo de resposta.",
+          "<strong>Métricas 0.1% / 1% / AVG:</strong> grave sessões e exporte automaticamente em CSV ao pausar."
+        ]
+      },
+      guard: {
+        img: "screenshots/pc_guard.png",
+        title: "Guardião, Serviço, Mobile & Auto-Updater",
+        desc: "Proteção contínua contra resets do Adrenalin, pareamento com o celular e atualizações automáticas.",
+        bullets: [
+          "<strong>Serviço RedCoreGuard:</strong> protege contra resets após TDR/suspensão e coleta CPU Temp + SMART sem pedir UAC.",
+          "<strong>Automação por Jogo:</strong> troca de perfil sozinho ao abrir ou fechar jogos e dispara Emergência 100% no limite térmico.",
+          "<strong>Auto-Updater GitHub:</strong> verifica e instala novas versões em 1 clique mantendo seus perfis e configurações."
+        ]
+      },
+      rgb: {
+        img: "screenshots/pc_rgb.png",
+        title: "Controle RGB Híbrido (Placa-mãe + RAM)",
+        desc: "Unifica LEDs USB HID (Gigabyte Fusion 2.0) e memórias RAM via OpenRGB SDK em um único painel.",
+        bullets: [
+          "<strong>14 efeitos prontos:</strong> Modo Térmico, Barra Térmica na RAM, Áudio Reativo, Ambilight (tela) e Modo Noite.",
+          "<strong>Controle por dispositivo:</strong> escolha efeitos diferentes por componente ou reaja em vermelho durante emergência térmica.",
+          "<strong>Motor integrado:</strong> inicia o OpenRGB em segundo plano via serviço quando PawnIO estiver instalado."
+        ]
+      },
+      installer: {
+        img: "screenshots/pc_installer.png",
+        title: "Instalador Windows & Atualização Limpa",
+        desc: "Instalador x64 próprio que já configura tudo o que você escolher em segundos.",
+        bullets: [
+          "<strong>Configuração opcional completa:</strong> instala o serviço RedCoreGuard, libera Firewall para o celular e cria atalhos.",
+          "<strong>Troca segura em atualizações:</strong> pausa serviços em segundo plano antes de atualizar para evitar conflitos de arquivo."
+        ]
+      }
+    };
+
+    const GALLERY = [
+      { src: "screenshots/pc_fans.png", caption: "PC — Controle de Fans & Curvas ADLX" },
+      { src: "screenshots/pc_overlay.png", caption: "PC — Overlay In-Game (Estilo RTSS, sem injeção)" },
+      { src: "screenshots/pc_shortcuts.png", caption: "PC — Atalhos Globais & Benchmark" },
+      { src: "screenshots/pc_guard.png", caption: "PC — Guardião, Serviço, Mobile & Auto-Updater" },
+      { src: "screenshots/pc_rgb.png", caption: "PC — Controle RGB Híbrido (Placa-mãe + RAM)" },
+      { src: "screenshots/pc_installer.png", caption: "PC — Instalador Windows & Atualização Limpa" },
+      { src: "screenshots/mobile_landscape.png", caption: "Mobile — Modo SensorPanel 2ª Tela Paisagem" },
+      { src: "screenshots/mobile_pcs.png", caption: "Mobile — Múltiplos PCs pareados com apelidos e status ao vivo" },
+      { src: "screenshots/mobile_panel.png", caption: "Mobile — Painel principal de desempenho, GPU, CPU e RAM" },
+      { src: "screenshots/mobile_fans.png", caption: "Mobile — Troca de perfis, rotação manual e Emergência 100%" },
+      { src: "screenshots/mobile_leds.png", caption: "Mobile — Controle de efeitos RGB, cores e Modo Noite" },
+      { src: "screenshots/mobile_overlay.png", caption: "Mobile — Configuração do Overlay do PC e gerenciamento do vínculo" }
+    ];
+
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanel = document.getElementById("tabPanel");
+    const tabImg = document.getElementById("tabShotImg");
+    const tabFrame = document.getElementById("tabShotFrame");
+    const tabTitle = document.getElementById("tabTitle");
+    const tabDesc = document.getElementById("tabDesc");
+    const tabBullets = document.getElementById("tabBullets");
+
+    function selectTab(key) {
+      const data = PC_TABS[key];
+      if (!data) return;
+      tabBtns.forEach((b) => {
+        const active = b.dataset.tab === key;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        if (active) tabPanel.setAttribute("aria-labelledby", b.id);
+      });
+      tabImg.src = data.img;
+      tabImg.alt = data.title;
+      tabFrame.dataset.lightbox = data.img;
+      tabFrame.dataset.caption = data.title;
+      tabTitle.textContent = data.title;
+      tabDesc.textContent = data.desc;
+      tabBullets.innerHTML = data.bullets.map((html) => `<li>${html}</li>`).join("");
+    }
+    tabBtns.forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+    selectTab("fans");
+
+    // Lightbox gallery (12 deduplicated screenshots)
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCounter = document.getElementById("lbCounter");
+    const lbCaption = document.getElementById("lbCaption");
+    let lbIndex = 0;
+    let prevOverflow = "";
+    let touchStartX = null;
+
+    function renderLightbox() {
+      const item = GALLERY[lbIndex] || GALLERY[0];
+      lbImg.src = item.src;
+      lbImg.alt = item.caption;
+      lbCaption.textContent = item.caption;
+      lbCounter.textContent = `${lbIndex + 1} / ${GALLERY.length}`;
+    }
+
+    function openLightboxBySrc(src) {
+      const idx = GALLERY.findIndex((item) => item.src === src);
+      lbIndex = idx >= 0 ? idx : 0;
+      renderLightbox();
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      lb.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lb.classList.remove("open");
+      document.body.style.overflow = prevOverflow;
+    }
+
+    function stepLightbox(delta) {
+      lbIndex = (lbIndex + delta + GALLERY.length) % GALLERY.length;
+      renderLightbox();
+    }
+
+    document.querySelectorAll("[data-lightbox]").forEach((el) => {
+      el.addEventListener("click", () => openLightboxBySrc(el.dataset.lightbox));
+    });
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => stepLightbox(-1));
+    document.getElementById("lbNext").addEventListener("click", () => stepLightbox(1));
+    lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+    lb.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      if (touchStartX === null || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) >= 45) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    // Sync latest release links/version dynamically from GitHub API
+    (async function syncLatestRelease() {
+      try {
+        const resp = await fetch("https://api.github.com/repos/shad0w77-code/RedCore/releases/latest", {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!resp.ok) return;
+        const rel = await resp.json();
+        if (!rel || !rel.tag_name) return;
+
+        document.getElementById("navVer").textContent = rel.tag_name;
+        document.getElementById("relTag").textContent = rel.tag_name;
+
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const exe = assets.find((a) => String(a.name || "").toLowerCase().endsWith(".exe"));
+        const apk = assets.find((a) => String(a.name || "").toLowerCase().endsWith(".apk"));
+        const fmtMb = (bytes) => `${(Number(bytes || 0) / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+
+        if (exe && exe.browser_download_url) {
+          document.getElementById("btnDlWin").href = exe.browser_download_url;
+          document.getElementById("metaDlWin").textContent = `${exe.name} · ${fmtMb(exe.size)}`;
+        }
+        if (apk && apk.browser_download_url) {
+          document.getElementById("btnDlApk").href = apk.browser_download_url;
+          document.getElementById("metaDlApk").textContent = `${apk.name} · ${fmtMb(apk.size)}`;
+        }
+
+        if (rel.body) {
+          const filtered = [];
+          for (const rawLine of String(rel.body).split(/\r?\n/)) {
+            const line = rawLine.trim();
+            if (/^#+\s*(downloads?|arquivos|instala[cç][aã]o)/i.test(line)) break;
+            if (!line.startsWith("- ") && !line.startsWith("* ")) continue;
+            const clean = line
+              .slice(2)
+              .replace(/\*\*([^*]+)\*\*/g, "$1")
+              .replace(/`([^`]+)`/g, "$1")
+              .trim();
+            if (!clean || /(\.exe|\.apk|https?:\/\/)/i.test(clean)) continue;
+            filtered.push(clean);
+            if (filtered.length >= 5) break;
+          }
+
+          if (filtered.length) {
+            const listEl = document.getElementById("relNotesList");
+            listEl.innerHTML = "";
+            filtered.forEach((itemText) => {
+              const li = document.createElement("li");
+              const colon = itemText.indexOf(":");
+              if (colon > 0 && colon < 52) {
+                const strong = document.createElement("strong");
+                strong.textContent = itemText.slice(0, colon + 1) + " ";
+                li.appendChild(strong);
+                li.appendChild(document.createTextNode(itemText.slice(colon + 1).trim()));
+              } else {
+                li.textContent = itemText;
+              }
+              listEl.appendChild(li);
+            });
+          }
+        }
+      } catch (_err) {
+        // Fallback links/notes already present in HTML
+      }
+    })();
+  </script>
+</body>
+</html>
