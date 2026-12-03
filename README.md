@@ -31,7 +31,7 @@ Gerencia a rotação das ventoinhas diretamente pelo driver **AMD ADLX**, sem de
 Exibe FPS, frametime e métricas do sistema sem injetar DLL nos executáveis dos jogos (compatível com jogos protegidos por anti-cheat e com **OptiScaler / FSR / AFMF2**).
 
 - **Prender na janela do jogo (Estilo RTSS):** detecta a área interna do jogo em modo **Janela**, **Borderless** ou **Tela Cheia**, acompanha movimentação da janela automaticamente e fica oculto atrás de outros programas ou quando o jogo é minimizado.
-- **8 layouts e presets prontos:** *Cyber Grid*, *Barra Horizontal*, *MangoHud*, *Cards Gamer*, *AMD Adrenalin*, *PresentMon*, *Minimalista* e *Só FPS*, salvando a posição independente de cada layout.
+- **9 layouts e presets prontos:** *Cyber Grid*, *Torre Radeon* (com opcionais de FAN, Temp. VRAM, unidade em GB e mini gráfico de frametime), *Barra Horizontal*, *MangoHud*, *Cards Gamer*, *AMD Adrenalin*, *PresentMon*, *Minimalista* e *Só FPS*, salvando a posição independente de cada layout e com alerta visual térmico configurável.
 - **Modo Click-Through:** cliques do mouse atravessam o overlay normalmente durante a partida (desative apenas se quiser arrastar livremente na tela).
 
 ![Overlay In-Game](docs/screenshots/pc_overlay.png)
