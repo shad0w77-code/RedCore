@@ -33,6 +33,8 @@ Exibe FPS, frametime e métricas do sistema sem injetar DLL nos executáveis dos
 - **Prender na janela do jogo (Estilo RTSS):** detecta a área interna do jogo em modo **Janela**, **Borderless** ou **Tela Cheia**, acompanha movimentação da janela automaticamente e fica oculto atrás de outros programas ou quando o jogo é minimizado.
 - **9 layouts e presets prontos:** *Cyber Grid*, *Torre Radeon* (com opcionais de FAN, Temp. VRAM, unidade em GB e mini gráfico de frametime), *Barra Horizontal*, *MangoHud*, *Cards Gamer*, *AMD Adrenalin*, *PresentMon*, *Minimalista* e *Só FPS*, salvando a posição independente de cada layout e com alerta visual térmico configurável.
 - **Modo Click-Through:** cliques do mouse atravessam o overlay normalmente durante a partida (desative apenas se quiser arrastar livremente na tela).
+- **Captura para OBS Studio:** Fonte de Navegador transparente (`http://127.0.0.1:47821/obs`, sem consumo de CPU em idle) e opção de Captura de Janela, sem precisar injetar DLL no jogo.
+- **Limite de FPS (Motor RTSS Invisível) & Coexistência com [Solaris](https://github.com/shad0w77-code/solaris):** trava de FPS (`60 / 90 / 120 / 160` ou customizado, `Front edge sync / Async / Back edge sync` e perfis por jogo aplicados sempre no `Profiles\Global` com OSD do RTSS 100% desligado), pausando automaticamente durante sessões de streaming no **[Solaris](https://github.com/shad0w77-code/solaris)**.
 
 ![Overlay In-Game](docs/screenshots/pc_overlay.png)
 
@@ -103,9 +105,11 @@ Ao virar o celular na horizontal (ou tocar em **2ª Tela Paisagem**), o app entr
 
 - Windows 10 ou Windows 11 (64-bit) com GPU AMD Radeon e driver Adrenalin instalado.
 - Driver [PawnIO](https://pawnio.eu/) (opcional, necessário para leitura de temperatura de CPU e controle de LEDs da RAM).
+- RivaTuner Statistics Server — RTSS (opcional, necessário apenas para o controle de Limite de FPS invisível).
 - Celular Android 8.0+ na mesma rede Wi-Fi local do PC para usar o app móvel.
 
 ## Créditos
 
 - Módulos PawnIO incluídos para leitura de sensores sob licença LGPL-2.1 ([PawnIO.Modules](https://github.com/namazso/PawnIO.Modules)).
 - Integração opcional com OpenRGB SDK e AMD ADLX.
+- Coexistência nativa com o **[Solaris](https://github.com/shad0w77-code/solaris)** (servidor de streaming de jogos de baixa latência).
